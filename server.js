@@ -13,11 +13,16 @@ require("./cron/taskReminder");
 dotenv.config();
 
 const app = express();
+app.use(cors({
+  origin: "https://shree-om-jari-crm.onrender.com",
+  credentials: true
+}));
 
-app.use(express.urlencoded({extended:true}));
 app.use(express.json());
+app.use(express.urlencoded({extended:true}));
+
 app.use(cookieParser());
-app.use(cors());
+
 
 // View Engine
 app.set("view engine","ejs");
