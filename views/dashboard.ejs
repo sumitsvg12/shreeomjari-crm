@@ -117,14 +117,14 @@
 
 <!-- ================= CHARTS ================= -->
 <div class="charts-container" style="display:flex; flex-wrap: wrap; gap:20px;">
-    <div class="big-card" style="flex:1; min-width:500px;">
+    <div class="big-card" style="flex:1; height:300px;">
         <h3>📊 Overall CRM Overview</h3>
-        <canvas id="dashboardChart" height="350" width="800"></canvas>
+            <canvas id="dashboardChart"></canvas>   
     </div>
 
-    <div class="big-card" style="flex:1; min-width:300px;">
+    <div class="big-card" style="flex:1;height:300px;">
         <h3>💰 Payment Status Overview</h3>
-        <canvas id="paymentChart" height="350" width="800"></canvas>
+        <canvas id="paymentChart" ></canvas>
     </div>
 
    
@@ -153,6 +153,7 @@ new Chart(dashboardCtx, {
     },
     options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
             legend: { position: 'right' },
             datalabels: {
@@ -178,7 +179,7 @@ new Chart(paymentCtx, {
             backgroundColor: ["#28a745", "#ffc107", "#dc3545"]
         }]
     },
-    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
 });
 
 

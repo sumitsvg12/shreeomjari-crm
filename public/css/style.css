@@ -40,6 +40,9 @@ body {
   border-radius: 10px;
   box-shadow: 0 3px 8px rgba(0,0,0,0.1);
   margin-bottom: 20px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* FOOTER */
@@ -113,6 +116,9 @@ button:hover { background: #218838; }
   padding: 20px;
   background: #fff;
   border-radius: 8px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .payment-card .status {
   margin-top: 5px;
@@ -123,6 +129,31 @@ button:hover { background: #218838; }
  }
 .pending { color: orange; font-size: 20px;}
 .overdue { color: red; font-size: 20px;}
+
+.charts-container {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.charts-container .big-card {
+  flex: 1 1 100%;
+}
+@media (max-width: 768px) {
+  .charts-container {
+    flex-direction: column;
+  }
+
+  .big-card {
+    padding: 15px;
+  }
+}
+
+canvas {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: auto !important;
+}
 
 canvas#dashboardChart {
   max-width: 800px;
