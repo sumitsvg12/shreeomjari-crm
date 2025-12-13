@@ -1,0 +1,56 @@
+<header class="top-header">
+    <h2>CRM Dashboard</h2>
+
+    <% if (user) { %>
+        <nav class="sidebar">
+
+            <!-- Dashboard -->
+            <% if (user.role === 'admin' || user.access?.dashboard) { %>
+                <a href="/">Dashboard</a>
+            <% } %>
+
+            <!-- Customers -->
+            <% if (user.role === 'admin' || user.access?.customers) { %>
+                <a href="/customers">Customers</a>
+            <% } %>
+
+            <!-- Tasks -->
+            <% if (user.role === 'admin' || user.access?.tasks) { %>
+                <a href="/tasks">Tasks</a>
+            <% } %>
+
+            <!-- Follow Ups -->
+            <% if (user.role === 'admin' || user.access?.followups) { %>
+                <a href="/followups">Follow Ups</a>
+            <% } %>
+
+            <!-- Meetings -->
+            <% if (user.role === 'admin' || user.access?.meetings) { %>
+                <a href="/meetings">Meetings</a>
+            <% } %>
+
+            <!-- Location -->
+            <% if (user.role === 'admin' || user.access?.location) { %>
+                <a href="/location/add">Upload Location</a>
+            <% } %>
+
+            <!-- Users (ADMIN ONLY) -->
+            <% if (user.role === 'admin') { %>
+                <a href="/users">Users</a>
+            <% } %>
+
+        </nav>
+    <% } %>
+
+    <!-- RIGHT AUTH -->
+    <div class="auth-links">
+        <% if (user) { %>
+            <span class="welcome">
+                Hi, <%= user.name %> (<%= user.role %>)
+            </span>
+            <a href="/auth/logout" class="logout">Logout</a>
+        <% } else { %>
+            <a href="/auth/login" class="login">Login</a>
+        <% } %>
+    </div>
+</header>

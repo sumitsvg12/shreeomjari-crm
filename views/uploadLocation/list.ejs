@@ -1,0 +1,48 @@
+<%- include("../layout", { title: "Uploaded Locations" }) %>
+<a href="/location/add">Uploads</a>
+<h1>Uploaded Location Records</h1>
+
+<div class="photo-container">
+    <% photos.forEach(p => { %>
+        <div class="photo-card">
+            <img src="/uploads/<%= p.photo %>" />
+
+            <p><b>Location:</b> <%= p.address %></p>
+            <p><b>Date:</b> <%= p.createdAt.toLocaleString() %></p>
+
+            <a class="btn" href="https://www.google.com/maps?q=<%= p.latitude %>,<%= p.longitude %>" target="_blank">View on Map</a>
+            <a class="btn btn-danger" href="/location/delete/<%= p._id %>" onclick="return confirm('Are you sure you want to delete this location?')">Delete</a>
+        </div>
+    <% }) %>
+</div>
+
+<style>
+.photo-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+.photo-card {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px #ccc;
+}
+.photo-card img {
+    width: 100%;
+    border-radius: 10px;
+}
+.btn {
+    display: inline-block;
+    background: blue;
+    color: white;
+    padding: 8px 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+.btn-danger {
+    background: red;
+}
+</style>
+<%- include("../footer.ejs") %>

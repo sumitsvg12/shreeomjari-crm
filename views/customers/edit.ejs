@@ -1,0 +1,61 @@
+<% /* views/customers/edit.ejs */ %>
+<%- include("../layout.ejs", { title: "Customer" }) %>
+
+<h1 class="page-title">Edit Customer</h1>
+
+<form action="/customers/edit/<%= customer._id %>" method="POST" class="form">
+
+  <label>Name *</label>
+  <input type="text" name="name" value="<%= customer.name %>" required>
+
+  <label>Phone *</label>
+  <input type="text" name="phone" value="<%= customer.phone %>" required>
+
+  <label>Email</label>
+  <input type="email" name="email" value="<%= customer.email %>">
+
+  <label>Address</label>
+  <textarea name="address"><%= customer.address %></textarea>
+
+  <label>Requirement</label>
+  <input type="text" name="requirement" value="<%= customer.requirement %>">
+
+  <label>Response</label>
+  <input type="text" name="response" value="<%= customer.response %>">
+
+  <label>Follow Up Date</label>
+  <input type="date" name="followUpDate"
+    value="<%= customer.followUpDate ? customer.followUpDate.toISOString().slice(0,10) : '' %>">
+
+  <hr>
+
+  <!-- 💰 PAYMENT DETAILS -->
+  <h3>Payment Details</h3>
+
+  <label>Payment Amount (₹)</label>
+  <input type="number"
+         name="paymentAmount"
+         value="<%= customer.paymentAmount %>"
+         <%= customer.paymentStatus === 'paid' ? 'readonly' : 'required' %>>
+
+  <label>Payment Due Date</label>
+  <input type="date"
+         name="paymentDueDate"
+         value="<%= customer.paymentDueDate
+           ? customer.paymentDueDate.toISOString().slice(0,10)
+           : '' %>"
+         <%= customer.paymentStatus === 'paid' ? 'readonly' : 'required' %>>
+
+  <label>Payment Status</label>
+  <input type="text"
+         value="<%= customer.paymentStatus.toUpperCase() %>"
+         readonly
+         style="font-weight:bold;
+                color:<%= customer.paymentStatus === 'paid' ? 'green' : 'red' %>">
+
+  <br>
+
+  <button type="submit">Update Customer</button>
+  <a href="/customers">Cancel</a>
+
+</form>

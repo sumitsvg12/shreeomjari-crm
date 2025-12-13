@@ -1,0 +1,106 @@
+<% /* views/customers/list.ejs */ %>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css"
+type="text/css">
+<link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.bootstrap5.css" type="text/css">
+<link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.dataTables.css">
+
+<%- include("../layout.ejs", { title: "Tasks" }) %>
+
+
+<p><a href="/tasks/add" class="btn">+ Add Tasks</a></p>
+
+<table id="example" class="table table-striped"  style="width:100%">
+  <thead>
+    <tr>
+      <th>Task Title</th>
+      <th>Task Details</th>
+      <th>Assigned To</th>
+      <th>Assigned Email</th>
+      <th>Follow-Up To</th>
+      <th>Due Date</th>
+      <th>Reminder Date</th>
+      <th>Priority</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% if (tasks.length === 0) { %>
+      <tr><td colspan="5">No tasks found.</td></tr>
+    <% } %>
+      <% tasks.map((c,i)=>{ %>
+      <tr>
+        <td><%= c.taskTitle %></td>
+        <td><%= c.taskDetails || "-" %></td>
+        <td><%= c.assignedTo %></td>
+        <td><%= c.assignedToEmail || '-' %></td>
+        <td><%= c.followUpTo || '-' %></td>
+        <td>
+          <%=c.dueDate.toISOString().slice(0,10)%>
+        </td> 
+        <td><%= c.reminderDate ? new Date(c.reminderDate).toLocaleString() : '-' %></td>
+        <td><%= c.priority %></td>
+        <td><%=c.status%></td>
+        <td>
+          <a href="/tasks/edit/<%= c._id %>">Edit</a>
+          <form action="/tasks/delete/<%= c._id %>" method="POST"  style="display:inline" 
+            class="delete-form" onsubmit="return confirm('Delete this customer?')">
+            <button type="submit" class="delete-btn">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th>Task Title</th>
+      <th>Task Details</th>
+      <th>Assigned To</th>
+      <th>Assigned Email</th>
+      <th>Follow-Up To</th>
+      <th>Due Date</th>
+      <th>Reminder Date</th>
+      <th>Priority</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </tfoot>
+
+</table>
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/2.2.2/js/dataTables.js"></script>
+  <script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.2/js/dataTables.buttons.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.dataTables.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.html5.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.print.min.js"></script>
+ 
+  <script>
+
+    $("#deleteall").hide();
+    $("#checkAll").click(function () {
+      $('input:checkbox').not(this).prop('checked', this.checked);
+      $("#deleteall").toggle();
+    });
+    $("#deletebutoon").hide();
+    $("#checkAlldata").click(function () {
+      $('input:checkbox').not(this).prop('checked', this.checked);
+      $("#deletebutoon").toggle();
+    });
+
+  </script>
+  <script>
+    new DataTable('#example', {
+    layout: {
+        topStart: {
+            buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+        }
+    }
+});
+  </script>
+<%- include("../footer.ejs") %>

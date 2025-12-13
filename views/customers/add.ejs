@@ -1,0 +1,44 @@
+<% /* views/customers/add.ejs */ %>
+<%- include("../layout.ejs", { title: "Customer" }) %>
+
+<h1 class="page-title">Add Customer</h1>
+
+<form action="/customers/add" method="POST" class="form">
+
+  <label>Name *</label>
+  <input type="text" name="name" required>
+
+  <label>Phone *</label>
+  <input type="text" name="phone" required>
+
+  <label>Email</label>
+  <input type="email" name="email">
+
+  <label>Address</label>
+  <textarea name="address"></textarea>
+
+  <label>Requirement</label>
+  <input type="text" name="requirement" placeholder="e.g. New Jari Order, 20Kg">
+
+  <label>Response</label>
+  <input type="text" name="response">
+
+  <label>Follow Up Date</label>
+  <input type="date" name="followUpDate">
+
+  <hr>
+
+  <!-- 💰 PAYMENT SECTION -->
+  <h3>Payment Details</h3>
+
+  <label>Payment Amount (₹) *</label>
+  <input type="number" name="paymentAmount"  placeholder="e.g. 5000">
+
+  <label>Payment Due Date *</label>
+  <input type="date" name="paymentDueDate" >
+
+  <button type="submit">Save Customer</button>
+  <a href="/customers">Cancel</a>
+</form>
+
+<%- include("../footer.ejs") %>

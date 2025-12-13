@@ -1,0 +1,31 @@
+<%- include("../layout.ejs", { title: "Follow-Up" }) %>
+
+<h2>Follow-ups List</h2>
+
+<a href="/followups/add">Add Follow-up</a>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Assigned To</th>
+        <th>Task</th>
+        <th>Due Date</th>
+        <th>Follow-up To</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+
+    <% followups.forEach(f => { %>
+        <tr style="background:<%= f.status === 'Pending' ? '#f8d7da' : '#d4edda' %>">
+            <td><%= f.assignedTo %></td>
+            <td><%= f.task %></td>
+            <td><%= f.dueDate.toDateString() %></td>
+            <td><%= f.followUpTo %></td>
+            <td><%= f.status %></td>
+            <td>
+                <a href="/followups/edit/<%= f._id %>">Edit</a> | 
+                <a href="/followups/delete/<%= f._id %>" onclick="return confirm('Delete this follow-up?')">Delete</a>
+            </td>
+        </tr>
+    <% }) %>
+</table>
+<%- include("../footer.ejs") %>

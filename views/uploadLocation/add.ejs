@@ -1,0 +1,50 @@
+<%- include("../layout", { title: "Upload Location" }) %>
+
+<div class="card">
+    <h2>Upload Location Photo</h2>
+
+    <form action="/location/add" method="POST" enctype="multipart/form-data">
+        <label>Upload Photo</label>
+        <input type="file" name="photo" id="photoInput" required>
+
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <p id="gpsStatus" style="color: rgb(20, 20, 107);">Detecting location...</p>
+
+        <button type="submit" class="btn">Submit</button>
+    </form>
+</div>
+
+<script>
+    // Auto GPS detect when user selects image
+    document.getElementById("photoInput").addEventListener("change", () => {
+        getLocation();
+    });
+
+    function getLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                successLocation,
+                errorLocation
+            );
+        } else {
+            alert("Geolocation not supported");
+        }
+    }
+
+    function successLocation(position) {
+        document.getElementById("latitude").value = position.coords.latitude;
+        document.getElementById("longitude").value = position.coords.longitude;
+
+        document.getElementById("gpsStatus").innerHTML =
+            "Location Captured ✔";
+    }
+
+    function errorLocation() {
+        document.getElementById("gpsStatus").innerHTML =
+            "Location Access Denied ❌";
+        alert("Please allow GPS location access!");
+    }
+</script>
+<%- include("../footer.ejs") %>

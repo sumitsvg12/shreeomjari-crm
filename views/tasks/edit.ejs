@@ -1,0 +1,45 @@
+<% /* views/customers/edit.ejs */ %>
+<%- include("../layout.ejs", { title: "Meeting" }) %>
+<h1 class="page-title">Edit Task</h1>
+
+<form action="/tasks/edit/<%= task._id %>" method="POST" class="form">
+  <label>Task Title</label>
+  <input type="text" name="taskTitle" value="<%= task.taskTitle %>" required>
+
+  <label>Task Details</label>
+  <textarea name="taskDetails"><%= task.taskDetails %></textarea>
+
+  <label>Assign To</label>
+  <input type="text" name="assignedTo" value="<%= task.assignedTo %>">
+
+  <label>Assigned To Email</label>
+  <input type="email" name="assignedToEmail" value="<%= task.assignedToEmail || '' %>">
+
+  <label>Follow-up To</label>
+  <input type="text" name="followUpTo" value="<%= task.followUpTo %>">
+
+  <label>Due Date</label>
+  <input type="date" name="dueDate" value="<%= task.dueDate.toISOString().slice(0,10) %>" required>
+
+  <label>Priority</label>
+  <select name="priority">
+    <option <%= task.priority === 'Low' ? 'selected' : '' %>>Low</option>
+    <option <%= task.priority === 'Medium' ? 'selected' : '' %>>Medium</option>
+    <option <%= task.priority === 'High' ? 'selected' : '' %>>High</option>
+  </select>
+
+  <label>Reminder Date & Time</label>
+  <input type="datetime-local" name="reminderDate" value="<%= task.reminderDate ? new Date(task.reminderDate).toISOString().slice(0,16) : '' %>">
+
+  <label>Status</label>
+  <select name="status">
+    <option <%= task.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+    <option <%= task.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+    <option <%= task.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+    <option <%= task.status === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+  </select>
+
+  <button type="submit">Update</button>
+  <a href="/tasks">Cancel</a>
+</form>
+

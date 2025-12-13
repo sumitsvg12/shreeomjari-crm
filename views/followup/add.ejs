@@ -1,0 +1,29 @@
+<%- include("../layout.ejs", { title: "Follow-Up" }) %>
+
+
+<h2><%= followup ? "Edit" : "Add" %> Follow-up</h2>
+
+<form action="<%= followup ? '/followups/edit/' + followup._id : '/followups/add' %>" method="POST">
+
+    <label>Assigned To</label>
+    <input type="text" name="assignedTo" value="<%= followup ? followup.assignedTo : '' %>" required><br><br>
+
+    <label>Task</label>
+    <input type="text" name="task" value="<%= followup ? followup.task : '' %>" required><br><br>
+
+    <label>Due Date</label>
+    <input type="date" name="dueDate" value="<%= followup ? followup.dueDate.toISOString().split('T')[0] : '' %>" required><br><br>
+
+    <label>Follow-up To</label>
+    <input type="text" name="followUpTo" value="<%= followup ? followup.followUpTo : '' %>" required><br><br>
+
+    <% if(followup){ %>
+        <label>Status</label>
+        <select name="status">
+            <option value="Pending" <%= followup.status === "Pending" ? "selected" : "" %>>Pending</option>
+            <option value="Done" <%= followup.status === "Done" ? "selected" : "" %>>Done</option>
+        </select><br><br>
+    <% } %>
+
+    <button type="submit"><%= followup ? "Update" : "Add" %> Follow-up</button>
+</form>

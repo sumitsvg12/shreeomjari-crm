@@ -1,0 +1,91 @@
+<%- include("../layout.ejs", { title: "Meeting" }) %>
+
+
+
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+<a href="/">Dashboard</a>
+<a href="/meetings">add meeting</a>
+<h2>Meetings Calendar</h2>
+
+<div id='calendar'></div>
+
+<!-- Modal -->
+<div id="eventModal" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000; width:300px;">
+    <h3 id="modalTitle"></h3>
+    <p><strong>Date:</strong> <span id="modalDate"></span></p>
+    <p><strong>Start Time:</strong> <span id="modalStart"></span></p>
+    <p><strong>End Time:</strong> <span id="modalEnd"></span></p>
+    <p><strong>Description:</strong> <span id="modalDesc"></span></p>
+    
+    <a id="editLink" href="" style="margin-right:10px;">Edit</a>
+    <a id="deleteLink" href="" onclick="return confirm('Are you sure to delete?')">Delete</a>
+    
+    <br><br>
+    <button onclick="document.getElementById('eventModal').style.display='none'">Close</button>
+</div>
+
+<script>
+    const events = <%- JSON.stringify(events) %>;
+
+    // Assign colors dynamically
+    const now = new Date();
+
+    const coloredEvents = events.map(e => {
+    const start = new Date(e.start);
+    const end = new Date(e.end);
+    let color = "#007bff"; // default blue
+
+    if(end < now){
+        color = "grey"; // past meetings
+    } else if(start.toDateString() === now.toDateString()){
+        color = "yellow"; // today
+    } else if(end > now){
+        color = "green"; // upcoming/future
+    }
+
+    return {
+        ...e,
+        backgroundColor: color,
+        borderColor: color,
+        textColor: color === "yellow" ? "black" : "white"  // yellow ke upar black text
+    };
+});
+
+
+
+  
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: coloredEvents,
+
+            eventClick: function(info) {
+                const e = info.event;
+
+                document.getElementById('modalTitle').innerText = e.title;
+                document.getElementById('modalDate').innerText = e.start.toDateString();
+                document.getElementById('modalStart').innerText = e.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                document.getElementById('modalEnd').innerText = e.end.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                document.getElementById('modalDesc').innerText = e.extendedProps.description || "No Description";
+
+                // Edit & Delete links
+                document.getElementById('editLink').href = '/meetings/edit/' + e.id;
+                document.getElementById('deleteLink').href = '/meetings/delete/' + e.id;
+
+                document.getElementById('eventModal').style.display = "block";
+            }
+        });
+
+        calendar.render();
+    });
+</script>
+<%- include("../footer.ejs") %>

@@ -1,0 +1,187 @@
+<%- include("layout", { title: "Dashboard" }) %>
+
+<div class="dashboard-header">
+    <h1>CRM Dashboard</h1>
+    <div class="quick-actions">
+        <a href="/meetings/calendar" class="btn btn-success">show meeting</a>
+        <a href="/location" class="btn btn-info">show location</a>
+    </div>
+</div>
+
+<!-- ================= CARDS ================= -->
+<div class="cards">
+    <div class="card payment-card">
+        <h3>💳 Payment Dashboard</h3>
+        <p>Total Customers: <b><%= stats.total %></b></p>
+        <div class="status paid">Paid: <b><%= stats.paid %></b></div>
+        <div class="status pending">Pending: <b><%= stats.pending %></b></div>
+        <div class="status overdue">Overdue: <b><%= stats.overdue %></b></div>
+    </div>
+    <div class="card reminder-card">
+        <h3>⚡ Upcoming Meetings (24h)</h3>
+        <% if (upcomingMeetings.length > 0) { %>
+            <ul>
+                <% upcomingMeetings.forEach(m => { %>
+                    <li><b><%= m.title %></b> – <%= new Date(m.date).toLocaleDateString() %> @ <%= m.startTime %></li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p>No upcoming meetings in 24 hours.</p>
+        <% } %>
+    </div>
+    
+    <div class="card">
+        <h3>👥 Total Customers</h3>
+        <p><%= totalCustomers %></p>
+    </div>
+
+    <div class="card">
+        <h3>📅 Today Meetings</h3>
+        <p><%= todayMeetings %></p>
+    </div>
+
+    <div class="card">
+        <h3>📝 Pending Tasks</h3>
+        <p><%= pendingTasks %></p>
+    </div>
+
+    <div class="card">
+        <h3>📞 Follow Ups</h3>
+        <p><%= followups %></p>
+    </div>
+
+    <div class="card reminder-card">
+        <h3>⚡ Upcoming Task Reminders</h3>
+        <% if (upcomingTasks.length > 0) { %>
+          <ul>
+            <% upcomingTasks.forEach(task => { %>
+              <li><b><%= task.taskTitle %></b> – Due: <%= new Date(task.reminderDate).toLocaleString() %></li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>No upcoming reminders.</p>
+        <% } %>
+    </div>
+</div>
+
+<!-- ================= OVERDUE ALERTS ================= -->
+<% if (overdueCustomers.length > 0) { %>
+<div class="alert-box">
+    <h3>⚠️ Overdue Payments</h3>
+    <table class="table table-danger">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% overdueCustomers.forEach(c => { %>
+            <tr>
+                <td><%= c.name %></td>
+                <td>₹<%= c.paymentAmount %></td>
+                <td><%= new Date(c.paymentDueDate).toLocaleDateString() %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<% } %>
+
+<% if (overdueTasks.length > 0) { %>
+<div class="alert-box">
+    <h3>⚠️ Overdue Tasks</h3>
+    <table class="table table-warning">
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Assigned To</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% overdueTasks.forEach(t => { %>
+            <tr>
+                <td><%= t.taskTitle %></td>
+                <td><%= t.assignedTo %></td>
+                <td><%= new Date(t.dueDate).toLocaleDateString() %></td>
+                <td><%= t.status %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<% } %>
+
+<!-- ================= CHARTS ================= -->
+<div class="charts-container" style="display:flex; flex-wrap: wrap; gap:20px;">
+    <div class="big-card" style="flex:1; min-width:500px;">
+        <h3>📊 Overall CRM Overview</h3>
+        <canvas id="dashboardChart" height="350" width="800"></canvas>
+    </div>
+
+    <div class="big-card" style="flex:1; min-width:300px;">
+        <h3>💰 Payment Status Overview</h3>
+        <canvas id="paymentChart" height="350" width="800"></canvas>
+    </div>
+
+   
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+<script>
+const dashboardCtx = document.getElementById('dashboardChart').getContext('2d');
+new Chart(dashboardCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Customers', 'Meetings', 'Tasks', 'Follow-ups'],
+        datasets: [{
+            data: [
+                <%= totalCustomers %>,
+                <%= todayMeetings %>,
+                <%= pendingTasks %>,
+                <%= followups %>
+            ],
+            backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545'],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'right' },
+            datalabels: {
+                color: '#fff',
+                font: { weight: 'bold' },
+                formatter: (value, ctx) => {
+                    const sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                    return `${value} (${((value / sum) * 100).toFixed(1)}%)`;
+                }
+            }
+        }
+    },
+    plugins: [ChartDataLabels]
+});
+
+const paymentCtx = document.getElementById("paymentChart").getContext("2d");
+new Chart(paymentCtx, {
+    type: "doughnut",
+    data: {
+        labels: ["Paid", "Pending", "Overdue"],
+        datasets: [ {
+            data: [<%= stats.paid %>, <%= stats.pending %>, <%= stats.overdue %>],
+            backgroundColor: ["#28a745", "#ffc107", "#dc3545"]
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+});
+
+
+</script>
+
+<%- include("footer") %>

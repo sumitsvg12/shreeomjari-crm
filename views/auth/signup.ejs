@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <br/>
+<form action="/auth/signup" method="POST">
+    <label for="Name">Name</label>
+    <input name="name" placeholder="Name" required>
+    <label for="Email">Email</label>
+    <input name="email" placeholder="Email" required>
+    <label for="Password">Password</label>
+    <input name="password" type="password" placeholder="Password" required>
+    <select name="role"><option value="user">User</option><option value="admin">Admin</option></select>
+    
+    <button>Sign up</button>
+    <a href="/auth/login">login</a>
+  </form>
+</body>
+</html>

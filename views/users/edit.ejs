@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <%- include("../layout.ejs", { title: "Meeting" }) %>
+    <h2>Edit User Access</h2>
+
+    <form action="/users/edit/<%= user._id %>" method="POST">
+    
+        <label><input type="checkbox" name="dashboard" <%= user.access.dashboard ? "checked" : "" %>> Dashboard</label><br>
+    
+        <label><input type="checkbox" name="customers" <%= user.access.customers ? "checked" : "" %>> Customers</label><br>
+    
+        <label><input type="checkbox" name="tasks" <%= user.access.tasks ? "checked" : "" %>> Tasks</label><br>
+    
+        <label><input type="checkbox" name="meetings" <%= user.access.meetings ? "checked" : "" %>> Meetings</label><br>
+    
+        <label><input type="checkbox" name="followups" <%= user.access.followups ? "checked" : "" %>> Follow Ups</label><br>
+    
+        <button type="submit">Update</button>
+    </form>
+    
+
+</body>
+</html>

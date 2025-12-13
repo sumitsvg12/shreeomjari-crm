@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include("../layout.ejs", { title: "Meeting" }) %>
+    <h2>Users</h2>
+
+<a href="/users/add">Add User</a>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Access</th>
+        <th>Actions</th>
+    </tr>
+
+    <% users.forEach(u => { %>
+        <tr>
+            <td><%= u.name %></td>
+            <td><%= u.email %></td>
+            <td>
+                Dashboard: <%= u.access.dashboard %> |
+                Cust: <%= u.access.customers %> |
+                Task: <%= u.access.tasks %> |
+                Meet: <%= u.access.meetings %> |
+                Follow: <%= u.access.followups %>
+            </td>
+            <td>
+                <a href="/users/edit/<%= u._id %>">Edit</a> |
+                <a href="/users/delete/<%= u._id %>" onclick="return confirm('Delete?')">Delete</a>
+            </td>
+        </tr>
+    <% }) %>
+</table>
+
+</body>
+</html>
