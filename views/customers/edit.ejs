@@ -1,9 +1,8 @@
-<% /* views/customers/edit.ejs */ %>
 <%- include("../layout.ejs", { title: "Customer" }) %>
 
 <h1 class="page-title">Edit Customer</h1>
 
-<form action="/customers/edit/<%= customer._id %>" method="POST" class="form">
+<form id="editCustomerForm" class="form">
 
   <label>Name *</label>
   <input type="text" name="name" value="<%= customer.name %>" required>
@@ -29,7 +28,6 @@
 
   <hr>
 
-  <!-- 💰 PAYMENT DETAILS -->
   <h3>Payment Details</h3>
 
   <label>Payment Amount (₹)</label>
@@ -41,9 +39,7 @@
   <label>Payment Due Date</label>
   <input type="date"
          name="paymentDueDate"
-         value="<%= customer.paymentDueDate
-           ? customer.paymentDueDate.toISOString().slice(0,10)
-           : '' %>"
+         value="<%= customer.paymentDueDate ? customer.paymentDueDate.toISOString().slice(0,10) : '' %>"
          <%= customer.paymentStatus === 'paid' ? 'readonly' : 'required' %>>
 
   <label>Payment Status</label>
@@ -55,7 +51,41 @@
 
   <br>
 
-  <button type="submit">Update Customer</button>
-  <a href="/customers">Cancel</a>
-
+  <button type="submit" id="updateBtn">Update Customer</button>
+  <a href="/customers" class="btn btn-secondary">Cancel</a>
 </form>
+
+<div id="msg" style="margin-top:15px;"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+<script>
+$(document).ready(function() {
+  $('#editCustomerForm').on('submit', function(e) {
+    e.preventDefault();
+    $('#updateBtn').prop('disabled', true).text('Updating...');
+
+    let formData = $(this).serialize();
+
+    $.ajax({
+      url: '/customers/edit/<%= customer._id %>',
+      type: 'POST',
+      data: formData,
+      success: function(res) {
+        $('#msg').html('<span style="color:green;">Customer updated successfully!</span>');
+
+        // Optional: reload DataTable if exists
+        if ($.fn.DataTable.isDataTable('#example')) {
+          $('#example').DataTable().ajax.reload();
+        }
+
+        $('#updateBtn').prop('disabled', false).text('Update Customer');
+      },
+      error: function(err) {
+        console.error(err);
+        $('#msg').html('<span style="color:red;">Error updating customer. Please try again.</span>');
+        $('#updateBtn').prop('disabled', false).text('Update Customer');
+      }
+    });
+  });
+});
+</script>

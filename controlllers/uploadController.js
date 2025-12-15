@@ -1,13 +1,15 @@
 const UploadLocation = require("../models/UploadLocation");
 const axios = require("axios");
+const path = require("path");
+const cloudinary = require("../config/cloudinary");
 
 exports.list = async (req, res) => {
     const photos = await UploadLocation.find().sort({ createdAt: -1 });
-    res.render("uploadLocation/list", { photos,user: req.user });
+    res.render("uploadLocation/list", { photos, user: req.user });
 };
 
 exports.addForm = (req, res) => {
-    res.render("uploadLocation/add",{user: req.user});
+    res.render("uploadLocation/add", { user: req.user });
 };
 
 exports.add = async (req, res) => {
@@ -27,11 +29,21 @@ exports.add = async (req, res) => {
             address = "Unknown Address";
         }
 
+        // Upload photo to Cloudinary
+        let photoUrl = "";
+        if (req.file) {
+            const result = await cloudinary.uploader.upload(req.file.path, {
+                folder: "locations",
+                use_filename: true,
+            });
+            photoUrl = result.secure_url;
+        }
+        
         await UploadLocation.create({
-            photo: req.file.filename,
-            latitude,
-            longitude,
-            address
+            photo: photoUrl,
+            latitude: Number(latitude),
+            longitude: Number(longitude),
+            address: address || "Unknown Address",
         });
 
         res.redirect("/location");
@@ -39,3 +51,4 @@ exports.add = async (req, res) => {
         res.send("Error: " + err.message);
     }
 };
+

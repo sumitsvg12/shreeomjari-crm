@@ -1,15 +1,19 @@
 const multer = require("multer");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const cloudinary = require("../config/cloudinary");
 const path = require("path");
 
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, "public/uploads/");
+const storage = new CloudinaryStorage({
+    cloudinary,
+    params: {
+        folder: "locations",
+        allowed_formats: ["jpg", "jpeg", "png"],
+        public_id: (req, file) => Date.now(),
     },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({ storage });
 
 module.exports = upload;
+
+

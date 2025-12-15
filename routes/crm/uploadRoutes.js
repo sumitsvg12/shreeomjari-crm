@@ -39,3 +39,8 @@ router.get("/delete/:id", protect, checkAccess("location"), async (req, res) => 
 });
 
 module.exports = router;
+
+
+
+
+  

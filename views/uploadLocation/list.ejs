@@ -1,11 +1,11 @@
 <%- include("../layout", { title: "Uploaded Locations" }) %>
-<a href="/location/add">Uploads</a>
+<a href="/location/add">Upload</a>
 <h1>Uploaded Location Records</h1>
 
 <div class="photo-container">
     <% photos.forEach(p => { %>
         <div class="photo-card">
-            <img src="/uploads/<%= p.photo %>" />
+            <img src="<%= p.photo %>" alt="Location Photo"/>
 
             <p><b>Location:</b> <%= p.address %></p>
             <p><b>Date:</b> <%= p.createdAt.toLocaleString() %></p>
@@ -31,6 +31,7 @@
 .photo-card img {
     width: 100%;
     border-radius: 10px;
+    object-fit: cover;
 }
 .btn {
     display: inline-block;
@@ -45,4 +46,5 @@
     background: red;
 }
 </style>
+
 <%- include("../footer.ejs") %>

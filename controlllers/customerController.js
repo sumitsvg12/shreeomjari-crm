@@ -1,15 +1,15 @@
 // controllers/customersController.js
 const Customer = require("../models/Customer");
+const XLSX = require('xlsx');
+const multer = require('multer');
+const upload = multer({ dest: 'uploads/' });
 
 // ================= LIST =================
+// Traditional server-rendered list
 exports.list = async (req, res) => {
   try {
     let query = {};
-
-    // 🔐 future: agar admin nahi hai to sirf apne customers
-    if (req.user.role !== "admin") {
-      query.createdBy = req.user._id;
-    }
+    if (req.user.role !== "admin") query.createdBy = req.user._id;
 
     const customers = await Customer.find(query).sort({ createdAt: -1 });
 
@@ -18,10 +18,25 @@ exports.list = async (req, res) => {
       user: req.user,
       title: "Customers"
     });
-
   } catch (err) {
     console.error(err);
     res.status(500).send("Server Error");
+  }
+};
+
+// ================= AJAX LIST =================
+// DataTables AJAX JSON endpoint
+exports.listAjax = async (req, res) => {
+  try {
+    let query = {};
+    if (req.user.role !== "admin") query.createdBy = req.user._id;
+
+    const customers = await Customer.find(query).sort({ createdAt: -1 });
+
+    res.json({ data: customers }); // DataTables ke liye required format
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server Error" });
   }
 };
 
@@ -48,9 +63,6 @@ exports.add = async (req, res) => {
       paymentDueDate
     } = req.body;
 
-
-
-
     await Customer.create({
       name,
       phone,
@@ -59,18 +71,13 @@ exports.add = async (req, res) => {
       requirement: requirement || "",
       response: response || "",
       followUpDate: followUpDate || null,
-
-      // 💰 PAYMENT
       paymentAmount,
       paymentDueDate,
       paymentStatus: "pending",
-
-      // 👤 OWNER
       createdBy: req.user._id
     });
 
     res.redirect("/customers");
-
   } catch (err) {
     console.error(err);
     res.status(500).send("Server Error");
@@ -81,7 +88,6 @@ exports.add = async (req, res) => {
 exports.editForm = async (req, res) => {
   try {
     const customer = await Customer.findById(req.params.id);
-
     if (!customer) return res.status(404).send("Customer not found");
 
     res.render("customers/edit", {
@@ -89,7 +95,6 @@ exports.editForm = async (req, res) => {
       user: req.user,
       title: "Edit Customer"
     });
-
   } catch (err) {
     console.error(err);
     res.status(500).send("Server Error");
@@ -128,7 +133,6 @@ exports.update = async (req, res) => {
     );
 
     res.redirect("/customers");
-
   } catch (err) {
     console.error(err);
     res.status(500).send("Server Error");
@@ -156,10 +160,43 @@ exports.markPaid = async (req, res) => {
     customer.paymentReceivedDate = new Date();
     customer.lastReminderSent = null;
     await customer.save();
-    res.redirect("/customers");
 
+    res.redirect("/customers");
   } catch (err) {
     console.error(err);
     res.status(500).send("Server Error");
+  }
+};
+
+// ================= EXCEL IMPORT =================
+exports.importExcel = async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).send('No file uploaded');
+
+    const workbook = XLSX.readFile(req.file.path);
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    const data = XLSX.utils.sheet_to_json(sheet);
+
+    for (const row of data) {
+      await Customer.create({
+        name: row.Name || "No Name",
+        phone: row.Phone || "No Phone",
+        email: row.Email || "",
+        address: row.Address || "",
+        requirement: row.Requirement || "",
+        response: row.Response || "",
+        followUpDate: row.FollowUpDate ? new Date(row.FollowUpDate) : null,
+        paymentAmount: row.PaymentAmount || 0,
+        paymentDueDate: row.PaymentDueDate ? new Date(row.PaymentDueDate) : null,
+        paymentStatus: row.PaymentStatus === "paid" ? "paid" : "pending",
+        createdBy: req.user._id
+      });
+    }
+
+    res.redirect("/customers");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error importing Excel file");
   }
 };

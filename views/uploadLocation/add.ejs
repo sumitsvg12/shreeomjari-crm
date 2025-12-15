@@ -36,15 +36,13 @@
     function successLocation(position) {
         document.getElementById("latitude").value = position.coords.latitude;
         document.getElementById("longitude").value = position.coords.longitude;
-
-        document.getElementById("gpsStatus").innerHTML =
-            "Location Captured ✔";
+        document.getElementById("gpsStatus").innerHTML = "Location Captured ✔";
     }
 
     function errorLocation() {
-        document.getElementById("gpsStatus").innerHTML =
-            "Location Access Denied ❌";
+        document.getElementById("gpsStatus").innerHTML = "Location Access Denied ❌";
         alert("Please allow GPS location access!");
     }
 </script>
+
 <%- include("../footer.ejs") %>

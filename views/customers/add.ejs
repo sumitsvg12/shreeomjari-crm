@@ -1,9 +1,8 @@
-<% /* views/customers/add.ejs */ %>
 <%- include("../layout.ejs", { title: "Customer" }) %>
 
 <h1 class="page-title">Add Customer</h1>
 
-<form action="/customers/add" method="POST" class="form">
+<form id="addCustomerForm" class="form">
 
   <label>Name *</label>
   <input type="text" name="name" required>
@@ -28,17 +27,52 @@
 
   <hr>
 
-  <!-- 💰 PAYMENT SECTION -->
   <h3>Payment Details</h3>
 
   <label>Payment Amount (₹) *</label>
-  <input type="number" name="paymentAmount"  placeholder="e.g. 5000">
+  <input type="number" name="paymentAmount" placeholder="e.g. 5000" required>
 
   <label>Payment Due Date *</label>
-  <input type="date" name="paymentDueDate" >
+  <input type="date" name="paymentDueDate" required>
 
-  <button type="submit">Save Customer</button>
-  <a href="/customers">Cancel</a>
+  <button type="submit" id="saveBtn">Save Customer</button>
+  <a href="/customers" class="btn btn-secondary">Cancel</a>
 </form>
+
+<div id="msg" style="margin-top:15px;"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+<script>
+  $(document).ready(function() {
+    $('#addCustomerForm').on('submit', function(e) {
+      e.preventDefault();
+      $('#saveBtn').prop('disabled', true).text('Saving...');
+
+      let formData = $(this).serialize();
+
+      $.ajax({
+        url: '/customers/add',
+        type: 'POST',
+        data: formData,
+        success: function(res) {
+          $('#msg').html('<span style="color:green;">Customer added successfully!</span>');
+          $('#addCustomerForm')[0].reset();
+
+          // Optional: reload DataTable if exists
+          if ($.fn.DataTable.isDataTable('#example')) {
+            $('#example').DataTable().ajax.reload();
+          }
+
+          $('#saveBtn').prop('disabled', false).text('Save Customer');
+        },
+        error: function(err) {
+          console.error(err);
+          $('#msg').html('<span style="color:red;">Error saving customer. Please try again.</span>');
+          $('#saveBtn').prop('disabled', false).text('Save Customer');
+        }
+      });
+    });
+  });
+</script>
 
 <%- include("../footer.ejs") %>
