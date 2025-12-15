@@ -42,9 +42,13 @@ body {
   margin-bottom: 20px;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
 }
-
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 260px;   /* perfect height */
+}
 /* FOOTER */
 .footer {
   text-align: center;
@@ -118,7 +122,8 @@ button:hover { background: #218838; }
   border-radius: 8px;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  height: auto;
+  overflow: hidden;
 }
 .payment-card .status {
   margin-top: 5px;
@@ -134,6 +139,7 @@ button:hover { background: #218838; }
   display: flex;
   flex-wrap: wrap;
   width: 100%;
+  height: auto;
 }
 
 .charts-container .big-card {
@@ -155,18 +161,7 @@ canvas {
   height: auto !important;
 }
 
-canvas#dashboardChart {
-  max-width: 800px;
-  max-height: 450px;
-  margin: auto;
-  display: block;
-}
-canvas#paymentChart{
-  max-width: 800px;
-  max-height: 450px;
-  margin: auto;
-  display: block;
-}
+
 
 /* ------------------------
  FORM DESIGN (Add Meeting, Add Followup etc.)

@@ -1,0 +1,73 @@
+<%- include("../layout.ejs", { title: "Overdue Payments" }) %>
+
+<h1 class="page-title">Overdue Payments</h1>
+
+<div style="margin-bottom:15px;">
+  <a href="/customers/reports/overdue" class="btn btn-secondary">All</a>
+  <a href="/customers/reports/overdue?type=trader" class="btn btn-primary">Traders</a>
+  <a href="/customers/reports/overdue?type=end_user" class="btn btn-success">End Users</a>
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Phone</th>
+      <th>Amount</th>
+      <th>Due Date</th>
+      <th>Overdue (Days)</th>
+      <th>Service</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% customers.forEach(c => { 
+      const due = new Date(c.paymentDueDate);
+      const today = new Date();
+      const overdueDays = Math.ceil((today - due) / (1000*60*60*24));
+    %>
+      <tr style="<%= overdueDays >= 90 ? 'background:#ffe5e5' : '' %>">
+        <td><%= c.name %></td>
+        <td>
+          <span class="badge <%= c.customerType === 'trader' ? 'bg-info' : 'bg-success' %>">
+            <%= c.customerType.toUpperCase() %>
+          </span>
+        </td>
+        <td><%= c.phone %></td>
+        <td>₹ <%= c.paymentAmount %></td>
+        <td><%= due.toLocaleDateString() %></td>
+        <td><strong><%= overdueDays %></strong></td>
+
+        <td>
+          <% if (c.serviceBlocked) { %>
+            <span style="color:red;font-weight:bold;">BLOCKED</span>
+          <% } else { %>
+            <span style="color:green;font-weight:bold;">ACTIVE</span>
+          <% } %>
+        </td>
+
+        <td>
+          <% if (!c.serviceBlocked) { %>
+            <form action="/customers/<%= c._id %>/block-service" method="POST" style="display:inline">
+              <button class="btn btn-danger btn-sm">Block</button>
+            </form>
+          <% } else { %>
+            <form action="/customers/<%= c._id %>/unblock-service" method="POST" style="display:inline">
+              <button class="btn btn-success btn-sm">Unblock</button>
+            </form>
+          <% } %>
+
+          <a href="/customers/<%= c._id %>/legal-notice"
+             class="btn btn-warning btn-sm"
+             style="margin-left:5px;">
+             Legal Notice
+          </a>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<%- include("../footer.ejs") %>

@@ -1,125 +1,122 @@
-<%- include("../layout.ejs", { title: "Customer" }) %>
+<% /* views/customers/list.ejs */ %>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.bootstrap5.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.dataTables.css">
 
-  <p>
-    <a href="/customers/add" class="btn btn-primary">+ Add Customer</a>
-  </p>
+<%- include("../layout.ejs", { title: "Customers" }) %>
+
+<div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+  <a href="/customers/add" class="btn btn-primary">+ Add Customer</a>
+
+  <!-- Type Filter -->
+  <select id="typeFilter" class="form-select" style="width:150px">
+    <option value="">All</option>
+    <option value="end_user">End User</option>
+    <option value="trader">Trader</option>
+  </select>
 
   <!-- Excel Import Form -->
-  <form id="importForm" action="/customers/import" method="POST" enctype="multipart/form-data"
-    style="margin-bottom:20px;">
-    <input type="file" name="file" accept=".xlsx,.xls" required>
-    <button type="submit" class="btn btn-success">Import Excel</button>
+  <form id="importForm" action="/customers/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+    <input type="file" name="file" accept=".xlsx, .xls" required class="form-control form-control-sm">
+    <button type="submit" class="btn btn-success btn-sm">Import Excel</button>
   </form>
+</div>
 
-  <table id="example" class="table table-striped" style="width:100%">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Follow Up</th>
-        <th>Address</th>
-        <th>Response</th>
-        <th>Requirement</th>
-        <th>Payment (₹)</th>
-        <th>Due Date</th>
-        <th>Status</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-  </table>
+<table id="example" class="table table-striped table-bordered" style="width:100%">
+  <thead>
+    <tr>
+      <th>name</th>
+      <th>customerType</th>
+      <th>phone</th>
+      <th>paymentAmount</th>
+      <th>Status</th>
+      <th>Service</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+</table>
 
-  <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
-  <script src="https://cdn.datatables.net/2.2.2/js/dataTables.js"></script>
-  <script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.js"></script>
-  <script src="https://cdn.datatables.net/buttons/3.2.2/js/dataTables.buttons.js"></script>
-  <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.html5.min.js"></script>
-  <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.print.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.2.2/js/dataTables.js"></script>
+<script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/dataTables.buttons.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.dataTables.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.print.min.js"></script>
 
-  <script>
-    $(document).ready(function () {
-
-      // Initialize DataTable
-      let table = $('#example').DataTable({
-        ajax: '/customers/data',
-        columns: [
-          { data: 'name' },
-          { data: 'email', defaultContent: '-' },
-          { data: 'phone' },
-          { data: 'followUpDate', render: data => data ? new Date(data).toLocaleDateString() : '-' },
-          { data: 'address' },
-          { data: 'response' },
-          { data: 'requirement' },
-          { data: 'paymentAmount', render: data => '₹ ' + (data || 0) },
-          { data: 'paymentDueDate', render: data => data ? new Date(data).toLocaleDateString() : '-' },
-          {
-            data: 'paymentStatus', render: function (data, type, row) {
-              let color = 'orange';
-              if (data === 'paid') color = 'green';
-              else if (new Date(row.paymentDueDate) < new Date()) color = 'red';
-              return `<span style="font-weight:bold; color:${color}">${data === 'paid' ? 'PAID' : (new Date(row.paymentDueDate) < new Date() ? 'OVERDUE' : 'PENDING')}</span>`;
-            }
-          },
-          {
-            data: '_id', render: function (data, type, row) {
-              return `
-          <a href="/customers/edit/${data}" class="btn btn-sm btn-warning">Edit</a>
-          <form action="/customers/delete/${data}" method="POST" style="display:inline" class="delete-form" onsubmit="return confirm('Delete this customer?')">
-            <button type="submit" class="delete-btn">Delete</button>
+<script>
+let table = $('#example').DataTable({
+  ajax: {
+    url: '/customers/data',
+    data: function(d) {
+      d.type = $('#typeFilter').val(); // send type filter to backend
+    },
+    dataSrc: 'data'
+  },
+  columns: [
+    { data: 'name' },
+    { 
+      data: 'customerType',
+      render: d => (d || 'END_USER').toUpperCase()
+    },
+    { data: 'phone' },
+    { data: 'paymentAmount', render: d => '₹ ' + (d || 0) },
+    { 
+      data: 'paymentStatus',
+      render: d => d === 'paid' ? '🟢 PAID' : '🔴 PENDING'
+    },
+    { 
+      data: 'serviceBlocked',
+      render: d => d ? '🚫 BLOCKED' : '🟢 ACTIVE'
+    },
+    { 
+      data: '_id',
+      render: function(id, type, row) {
+        return `
+          <a href="/customers/edit/${id}">Edit</a> |
+          <a href="/customers/${id}/invoice">Invoice</a> |
+          <a href="/customers/${id}/legal-notice">Legal</a> |
+          <form action="/customers/${id}/${row.serviceBlocked?'unblock':'block'}-service" method="POST" style="display:inline">
+            <button type="submit">${row.serviceBlocked?'Unblock':'Block'}</button>
           </form>
-          ${row.paymentStatus !== 'paid' ? `
-          <form action="/customers/${data}/payment-received" method="POST" style="display:inline" class="delete-form">
-            <button type="submit" class="delete-btn">Mark Paid</button>
-          </form>` : ''}`;
-            }
-          }
-        ],
-        dom:
-          "<'row mb-3'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
-          "<'row'<'col-sm-12'tr>>" +
-          "<'row mt-3'<'col-sm-6'i><'col-sm-6 d-flex justify-content-end'p>>",
+        `;
+      }
+    }
+  ],
+  dom: 'Bfrtip',
+  buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
+  responsive: true
+});
 
-        buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
-        responsive: true,
-        order: [[0, 'desc']],
-        pagingType: "simple_numbers",
-        language: {
-          paginate: {
-            first: "«",
-            previous: "‹",
-            next: "›",
-            last: "»"
-          },
-          info: "Showing _START_ to _END_ of _TOTAL_ entries"
-        }
-      });
+// Reload table on type filter change
+$('#typeFilter').change(() => table.ajax.reload());
 
-      // Excel Import: AJAX submit to refresh table automatically
-      $('#importForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = new FormData(this);
+// Optional: auto reload after successful import
+$('#importForm').submit(function(e){
+  e.preventDefault();
+  let formData = new FormData(this);
 
-        $.ajax({
-          url: '/customers/import',
-          type: 'POST',
-          data: formData,
-          contentType: false,
-          processData: false,
-          success: function (res) {
-            alert('Excel imported successfully!');
-            table.ajax.reload(); // Reload DataTable
-          },
-          error: function (err) {
-            console.error(err);
-            alert('Error importing Excel file.');
-          }
-        });
-      });
+  $.ajax({
+    url: '/customers/import',
+    type: 'POST',
+    data: formData,
+    contentType: false,
+    processData: false,
+    success: function(res){
+      alert('Customers imported successfully!');
+      table.ajax.reload();
+      $('#importForm')[0].reset();
+    },
+    error: function(err){
+      alert('Error importing file!');
+      console.error(err);
+    }
+  });
+});
+</script>
 
-    });
-  </script>
-
-  <%- include("../footer.ejs") %>
+<%- include("../footer.ejs") %>

@@ -10,13 +10,19 @@
 
 <!-- ================= CARDS ================= -->
 <div class="cards">
+    <!-- PAYMENT CARD -->
     <div class="card payment-card">
         <h3>💳 Payment Dashboard</h3>
         <p>Total Customers: <b><%= stats.total %></b></p>
         <div class="status paid">Paid: <b><%= stats.paid %></b></div>
         <div class="status pending">Pending: <b><%= stats.pending %></b></div>
         <div class="status overdue">Overdue: <b><%= stats.overdue %></b></div>
+        <div class="status overdue">Service Blocked: <b><%= blockedServices %></b></div>
+        <a href="/customers/reports/overdue" class="btn btn-danger btn-sm" style="margin-top:10px;">
+            View Overdue Customers
+          </a>
     </div>
+      <!-- UPCOMING MEETINGS -->
     <div class="card reminder-card">
         <h3>⚡ Upcoming Meetings (24h)</h3>
         <% if (upcomingMeetings.length > 0) { %>
@@ -49,7 +55,7 @@
         <h3>📞 Follow Ups</h3>
         <p><%= followups %></p>
     </div>
-
+  <!-- UPCOMING TASK REMINDERS -->
     <div class="card reminder-card">
         <h3>⚡ Upcoming Task Reminders</h3>
         <% if (upcomingTasks.length > 0) { %>
@@ -86,9 +92,13 @@
             <% }) %>
         </tbody>
     </table>
+
+    <a href="/customers/reports/overdue" class="btn btn-danger btn-sm">
+        View Full Overdue Report
+      </a>
 </div>
 <% } %>
-
+<!-- ================= OVERDUE TASKS ================= -->
 <% if (overdueTasks.length > 0) { %>
 <div class="alert-box">
     <h3>⚠️ Overdue Tasks</h3>
@@ -116,13 +126,13 @@
 <% } %>
 
 <!-- ================= CHARTS ================= -->
-<div class="charts-container" style="display:flex; flex-wrap: wrap; gap:20px;">
-    <div class="big-card" style="flex:1; height:300px;">
+<div class="charts-container" style="display:flex;  gap:20px;">
+    <div class="big-card chart-wrapper" style="flex:1; height:300px;">
         <h3>📊 Overall CRM Overview</h3>
             <canvas id="dashboardChart"></canvas>   
     </div>
 
-    <div class="big-card" style="flex:1;height:300px;">
+    <div class="big-card chart-wrapper" style="flex:1;height:300px;">
         <h3>💰 Payment Status Overview</h3>
         <canvas id="paymentChart" ></canvas>
     </div>

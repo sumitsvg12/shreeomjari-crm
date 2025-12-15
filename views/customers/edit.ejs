@@ -1,91 +1,51 @@
-<%- include("../layout.ejs", { title: "Customer" }) %>
+<%- include("../layout.ejs", { title: "Edit Customer" }) %>
 
-<h1 class="page-title">Edit Customer</h1>
+<h1>Edit Customer</h1>
 
-<form id="editCustomerForm" class="form">
+<form id="editCustomerForm">
 
-  <label>Name *</label>
+  <label>Customer Type</label>
+  <select name="customerType">
+    <option value="end_user" <%= customer.customerType === 'end_user' ? 'selected' : '' %>>End User</option>
+    <option value="trader" <%= customer.customerType === 'trader' ? 'selected' : '' %>>Trader</option>
+  </select>
+
+  <label>Name</label>
   <input type="text" name="name" value="<%= customer.name %>" required>
 
-  <label>Phone *</label>
+  <label>Phone</label>
   <input type="text" name="phone" value="<%= customer.phone %>" required>
 
   <label>Email</label>
   <input type="email" name="email" value="<%= customer.email %>">
 
-  <label>Address</label>
-  <textarea name="address"><%= customer.address %></textarea>
-
-  <label>Requirement</label>
-  <input type="text" name="requirement" value="<%= customer.requirement %>">
-
-  <label>Response</label>
-  <input type="text" name="response" value="<%= customer.response %>">
-
-  <label>Follow Up Date</label>
-  <input type="date" name="followUpDate"
-    value="<%= customer.followUpDate ? customer.followUpDate.toISOString().slice(0,10) : '' %>">
-
-  <hr>
-
-  <h3>Payment Details</h3>
-
-  <label>Payment Amount (₹)</label>
-  <input type="number"
-         name="paymentAmount"
-         value="<%= customer.paymentAmount %>"
-         <%= customer.paymentStatus === 'paid' ? 'readonly' : 'required' %>>
+  <label>Payment Amount</label>
+  <input type="number" name="paymentAmount" value="<%= customer.paymentAmount %>" <%= customer.paymentStatus==='paid'?'readonly':'' %>>
 
   <label>Payment Due Date</label>
-  <input type="date"
-         name="paymentDueDate"
-         value="<%= customer.paymentDueDate ? customer.paymentDueDate.toISOString().slice(0,10) : '' %>"
-         <%= customer.paymentStatus === 'paid' ? 'readonly' : 'required' %>>
+  <input type="date" name="paymentDueDate"
+    value="<%= customer.paymentDueDate?.toISOString().slice(0,10) %>"
+    <%= customer.paymentStatus==='paid'?'readonly':'' %>>
 
-  <label>Payment Status</label>
-  <input type="text"
-         value="<%= customer.paymentStatus.toUpperCase() %>"
-         readonly
-         style="font-weight:bold;
-                color:<%= customer.paymentStatus === 'paid' ? 'green' : 'red' %>">
+  <label>Status</label>
+  <input type="text" value="<%= customer.paymentStatus.toUpperCase() %>" readonly>
 
-  <br>
-
-  <button type="submit" id="updateBtn">Update Customer</button>
-  <a href="/customers" class="btn btn-secondary">Cancel</a>
+  <button type="submit" id="updateBtn">Update</button>
 </form>
 
-<div id="msg" style="margin-top:15px;"></div>
+<div id="msg"></div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
 <script>
-$(document).ready(function() {
-  $('#editCustomerForm').on('submit', function(e) {
-    e.preventDefault();
-    $('#updateBtn').prop('disabled', true).text('Updating...');
+$('#editCustomerForm').submit(function(e){
+  e.preventDefault();
+  $('#updateBtn').prop('disabled', true).text('Updating...');
 
-    let formData = $(this).serialize();
-
-    $.ajax({
-      url: '/customers/edit/<%= customer._id %>',
-      type: 'POST',
-      data: formData,
-      success: function(res) {
-        $('#msg').html('<span style="color:green;">Customer updated successfully!</span>');
-
-        // Optional: reload DataTable if exists
-        if ($.fn.DataTable.isDataTable('#example')) {
-          $('#example').DataTable().ajax.reload();
-        }
-
-        $('#updateBtn').prop('disabled', false).text('Update Customer');
-      },
-      error: function(err) {
-        console.error(err);
-        $('#msg').html('<span style="color:red;">Error updating customer. Please try again.</span>');
-        $('#updateBtn').prop('disabled', false).text('Update Customer');
-      }
-    });
-  });
+  $.post('/customers/edit/<%= customer._id %>', $(this).serialize())
+    .done(()=> $('#msg').html('<span style="color:green">Updated</span>'))
+    .fail(()=> $('#msg').html('<span style="color:red">Error</span>'))
+    .always(()=> $('#updateBtn').prop('disabled', false).text('Update'));
 });
 </script>
+
+<%- include("../footer.ejs") %>

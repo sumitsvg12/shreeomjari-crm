@@ -21,9 +21,10 @@ exports.add = async (req, res) => {
         // Reverse Geocoding (OpenStreetMap)
         try {
             const geo = await axios.get(
-                `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
-            );
-
+                `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
+                { headers: { "User-Agent": "YourAppName/1.0" } }
+              );
+              
             address = geo.data.display_name;
         } catch (err) {
             address = "Unknown Address";
@@ -45,6 +46,8 @@ exports.add = async (req, res) => {
             longitude: Number(longitude),
             address: address || "Unknown Address",
         });
+        console.log("Latitude:", latitude, "Longitude:", longitude);
+        console.log(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
 
         res.redirect("/location");
     } catch (err) {

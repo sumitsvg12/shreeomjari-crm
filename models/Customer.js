@@ -1,34 +1,56 @@
 const mongoose = require("mongoose");
 
 const customerSchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    phone: { type: String, required: true },
-    email: { type: String, default: "" },
-    address: { type: String, default: "" },
-    response: { type: String, default: "" },
-    requirement: { type: String, default: "" },
 
-    followUpDate: { type: Date, default: null },
+  name: { type: String, required: true },
+  phone: { type: String, required: true },
+  email: { type: String, default: "" },
+  address: { type: String, default: "" },
+  response: { type: String, default: "" },
+  requirement: { type: String, default: "" },
 
-    // 💰 PAYMENT
-    paymentAmount: { type: Number, default: 0 },
-    paymentDueDate: { type: Date, default: null },
-    paymentStatus: { type: String, enum: ["pending", "paid"], default: "pending" },
-    paymentReceivedDate: { type: Date, default: null },
+  customerType: {
+    type: String,
+    enum: ["trader", "end_user"],
+    required: true
+  },
 
-    lastReminderSent: { type: Date, default: null },
+  orderStartDate: Date,
 
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-    createdAt: { type: Date, default: Date.now }
-});
+  paymentAmount: { type: Number, default: 0 },
+  paymentDueDate: Date,
+  nextPaymentDueDate: Date,
 
-// ✅ Virtual field 'id' for DataTables / AJAX
-customerSchema.virtual('id').get(function() {
-    return this._id.toHexString();
-});
+  paymentStatus: {
+    type: String,
+    enum: ["pending", "paid"],
+    default: "pending"
+  },
+  paymentReceivedDate: Date,
 
-// Include virtuals in JSON / Object outputs
-customerSchema.set('toJSON', { virtuals: true });
-customerSchema.set('toObject', { virtuals: true });
+  discountPercent: { type: Number, default: 0 },
+  discountAmount: { type: Number, default: 0 },
+  discountExpiryDate: Date, // 🔥 optional
+
+  serviceBlocked: { type: Boolean, default: false },
+  serviceBlockedDate: Date,
+
+  legalNoticeSent: { type: Boolean, default: false },
+  finalWarningSentDate: Date,
+
+  invoiceNumber: String,
+  lastInvoiceDate: Date,
+
+  overdueDays: { type: Number, default: 0 },
+  lastReminderSent: Date,
+
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
+
+}, { timestamps: true });
+
+// 🔥 Performance indexes
+customerSchema.index({ paymentStatus: 1, paymentDueDate: 1 });
+customerSchema.index({ serviceBlocked: 1 });
+customerSchema.index({ createdBy: 1 });
 
 module.exports = mongoose.model("Customer", customerSchema);
