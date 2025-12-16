@@ -1,53 +1,73 @@
+// services/whatsappAdmin.js
 require('dotenv').config();
 
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 
 const adminNumber = process.env.ADMIN_WHATSAPP;
-let isReady = false;
-let isInitialized = false;
 
+let isReady = false;
+
+// ----- Initialize WhatsApp Client -----
 const client = new Client({
-  authStrategy: new LocalAuth({ clientId: "admin-session" }),
   puppeteer: {
-    headless: false,   // 🔥 IMPORTANT for Windows testing
+    headless: true, // headless mode for cloud servers
     args: [
-      "--no-sandbox",
-      "--disable-setuid-sandbox"
-    ]
-  }
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--single-process',
+      '--disable-gpu'
+    ],
+  },
+  authStrategy: new LocalAuth({ clientId: "adminSession" }) // allows multiple sessions if needed
 });
 
-
+// QR Code generation (first-time login)
 client.on('qr', qr => {
-  console.log("📱 Scan QR with ADMIN WhatsApp");
+  console.log("📱 Scan this QR code with ADMIN WhatsApp:");
   qrcode.generate(qr, { small: true });
 });
 
+// Client ready
 client.on('ready', () => {
   isReady = true;
   console.log(`✅ Admin WhatsApp (${adminNumber}) connected`);
 });
 
+// Handle disconnection
 client.on('disconnected', reason => {
   isReady = false;
   console.log("⚠️ WhatsApp disconnected:", reason);
+  console.log("🔄 Attempting to reconnect...");
+  client.initialize(); // auto-reconnect
 });
 
-if (!isInitialized) {
-  client.initialize();
-  isInitialized = true;
-}
+// Initialize client once
+client.initialize();
 
-exports.sendAdminWhatsApp = async (phone, message) => {
-  if (!isReady) return;
+// ----- Function to send WhatsApp messages -----
+async function sendAdminWhatsApp(phone, message) {
+  if (!isReady) {
+    console.warn("⚠️ WhatsApp client not ready. Message not sent:", message);
+    return;
+  }
 
   try {
     let cleanPhone = phone.toString().replace(/\D/g, '');
     if (!cleanPhone.startsWith('91')) cleanPhone = '91' + cleanPhone;
 
-    return await client.sendMessage(`${cleanPhone}@c.us`, message);
+    const chatId = `${cleanPhone}@c.us`;
+    const msg = await client.sendMessage(chatId, message);
+    console.log(`📩 WhatsApp message sent to ${cleanPhone}`);
+    return msg;
   } catch (err) {
-    console.error("❌ WhatsApp send error:", err);
+    console.error("❌ Error sending WhatsApp message:", err);
   }
-};
+}
+
+// Export the function
+module.exports = { sendAdminWhatsApp };
