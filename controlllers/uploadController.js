@@ -22,13 +22,22 @@ exports.add = async (req, res) => {
         try {
             const geo = await axios.get(
                 `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-                { headers: { "User-Agent": "YourAppName/1.0" } }
-              );
-              
-            address = geo.data.display_name;
+                { headers: { "User-Agent": "MyAppName/1.0 (your-email@example.com)" } }
+            );
+
+            console.log("Geo raw response:", geo.data);
+
+            if (geo.data && geo.data.display_name) {
+                address = geo.data.display_name;
+            } else {
+                console.error("display_name missing in OSM response");
+                address = "Unknown Address";
+            }
         } catch (err) {
+            console.error("Axios / OSM error:", err.message);
             address = "Unknown Address";
         }
+
 
         // Upload photo to Cloudinary
         let photoUrl = "";
@@ -39,7 +48,7 @@ exports.add = async (req, res) => {
             });
             photoUrl = result.secure_url;
         }
-        
+
         await UploadLocation.create({
             photo: photoUrl,
             latitude: Number(latitude),

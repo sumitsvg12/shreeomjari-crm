@@ -2,6 +2,7 @@ const cron = require("node-cron");
 const Customer = require("../models/Customer");
 const nodemailer = require("nodemailer");
 const { sendAdminWhatsApp } = require("../services/whatsappFree");
+const AdminSettings = require("../models/AdminSettings");
 const PDFDocument = require("pdfkit");
 const fs = require("fs");
 const path = require("path");
@@ -11,7 +12,6 @@ console.log("🔥 paymentReminder cron file loaded");
 // 🔁 2 DAYS CHECK FUNCTION
 function canSendReminder(lastReminderSent) {
   if (!lastReminderSent) return true; // first time
-
   const TWO_DAYS = 2 * 24 * 60 * 60 * 1000; // 48 hours
   return new Date() - new Date(lastReminderSent) >= TWO_DAYS;
 }
@@ -29,12 +29,9 @@ const transporter = nodemailer.createTransport({
 function generateLegalNotice(customer) {
   const doc = new PDFDocument();
   const folder = path.join(__dirname, "../legal_notices");
-
   if (!fs.existsSync(folder)) fs.mkdirSync(folder);
-
   const filePath = path.join(folder, `${customer._id}_legal_notice.pdf`);
   doc.pipe(fs.createWriteStream(filePath));
-
   doc.fontSize(16).text("FINAL PAYMENT NOTICE", { align: "center" });
   doc.moveDown();
   doc.fontSize(12).text(`To: ${customer.name}`);
@@ -42,7 +39,6 @@ function generateLegalNotice(customer) {
   doc.text(`Due Since: ${new Date(customer.paymentDueDate).toDateString()}`);
   doc.moveDown();
   doc.text("Immediate payment required to avoid legal action.");
-
   doc.end();
   return filePath;
 }
@@ -53,83 +49,148 @@ cron.schedule("*/1 * * * *", async () => {
 
   const today = new Date();
   const customers = await Customer.find({ paymentStatus: "pending" });
+  let adminReport = [];
 
   for (const c of customers) {
 
-    // ⏳ SEND ONLY EVERY 2 DAYS
     if (!canSendReminder(c.lastReminderSent)) {
-      console.log("⏭ Skipped (2 days not completed):", c.name);
+      console.log(`⏸️ Skipping reminder (2-day rule): ${c.name}`);
       continue;
     }
 
-    // ❌ NO DUE DATE
-    if (!c.paymentDueDate) {
-      console.log("⛔ No due date:", c.name);
+
+    // ✅ Skip if payment received (cash or online)
+    if (c.paymentStatus === "paid") {
+      console.log(`✅ Payment received, skipping reminder for ${c.name}`);
       continue;
     }
 
-    const dueDate = new Date(c.paymentDueDate);
-    const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+    // 📅 Invoice Date (fallback createdAt)
+    const invoiceDate = c.invoiceDate ? new Date(c.invoiceDate) : new Date(c.createdAt);
+
+    // 📅 Due Date = NEXT MONTH 30
+    const dueDate = new Date(invoiceDate.getFullYear(), invoiceDate.getMonth() + 1, 30);
+
+    const isDueMonth = today.getMonth() === dueDate.getMonth() && today.getFullYear() === dueDate.getFullYear();
     const overdueDays = Math.ceil((today - dueDate) / (1000 * 60 * 60 * 24));
 
     let subject = "";
     let message = "";
     let whatsappMsg = "";
+    let discountedAmount = c.paymentAmount;
 
-    // 🟢 BEFORE DUE DATE
-    if (diffDays >= 0) {
-      subject = "Payment Reminder";
-      message = `Hello ${c.name},
-Your payment of ₹${c.paymentAmount} is due on ${dueDate.toDateString()}.`;
+    // 🟢 DUE MONTH LOGIC (DISCOUNT RULE)
+    if (isDueMonth && today <= dueDate) {
+      const day = today.getDate();
 
-      whatsappMsg = `🔔 Payment Reminder
-${c.name}
-₹${c.paymentAmount}
-Due: ${dueDate.toDateString()}`;
-    }
+      if (day >= 1 && day <= 10) {
+        discountedAmount = (c.paymentAmount * 97) / 100;
+        subject = "Early Payment Discount – 3% Applicable";
+        message = `Dear Sir/Madam,
 
-    // 🔴 OVERDUE (<90 DAYS)
-    else if (overdueDays < 90) {
-      subject = "⚠️ Payment Overdue Warning";
-      message = `Hello ${c.name},
-Your payment is overdue by ${overdueDays} days.
-Amount: ₹${c.paymentAmount}`;
+This is to inform you that, as per the payment terms of
+Shree Om Jari Ind. Pvt. Ltd., payments received between
+1st to 10th of the due month are eligible for a 3%
+early payment discount on the invoice amount.
+Amount to pay: ₹${discountedAmount}.
 
-      whatsappMsg = `⚠️ PAYMENT OVERDUE
-${c.name}
-₹${c.paymentAmount}
-Overdue ${overdueDays} days`;
-    }
+Please arrange payment to avail this benefit.
 
-    // 🚨 90+ DAYS
-    else {
-      if (!c.serviceBlocked) {
-        c.serviceBlocked = true;
-        await c.save();
+Yours sincerely,
+Shree Om Jari Ind. Pvt. Ltd.
+Accounts Department`;
 
-        await sendAdminWhatsApp(
-          process.env.ADMIN_WHATSAPP,
-          `Customer ${c.name} service blocked (90+ days overdue)`
-        );
+        whatsappMsg = `🔔 Early Payment Discount – 3%
+
+Dear Sir/Madam,
+Payment between 1–10 is eligible for 3% discount.
+Amount to pay: ₹${discountedAmount}.
+
+Shree Om Jari Ind. Pvt. Ltd.`;
       }
+      else if (day >= 11 && day <= 15) {
+        discountedAmount = (c.paymentAmount * 98) / 100;
+        subject = "Payment Reminder – 2% Discount Applicable";
+        message = `Dear Sir/Madam,
 
-      const pdfPath = generateLegalNotice(c);
+As per company payment terms, payments received
+between 11th to 15th of the due month are eligible
+for a 2% discount on the invoice amount.
+Amount to pay: ₹${discountedAmount}.
 
-      await transporter.sendMail({
-        to: c.email,
-        subject: "🚨 Final Payment Notice",
-        text: "Please find attached legal notice.",
-        attachments: [{ filename: "legal_notice.pdf", path: pdfPath }]
-      });
+Kindly arrange payment accordingly.
 
-      whatsappMsg = `🚨 FINAL NOTICE
-${c.name}
-Payment overdue 90+ days`;
+Yours sincerely,
+Shree Om Jari Ind. Pvt. Ltd.
+Accounts Department`;
+
+        whatsappMsg = `🔔 Payment Discount – 2%
+
+Dear Sir/Madam,
+Payment between 11–15 is eligible for 2% discount.
+Amount to pay: ₹${discountedAmount}.
+
+Shree Om Jari Ind. Pvt. Ltd.`;
+      }
+      else {
+        discountedAmount = c.paymentAmount;
+        subject = "Payment Reminder – Full Amount Payable";
+        message = `Dear Sir/Madam,
+
+This is a gentle reminder regarding your outstanding
+payment with Shree Om Jari Ind. Pvt. Ltd.
+
+The discount period has ended, and the full invoice
+amount is now payable: ₹${discountedAmount}.
+
+Kindly ensure payment before 30th of this month.
+
+Yours sincerely,
+Shree Om Jari Ind. Pvt. Ltd.
+Accounts Department`;
+
+        whatsappMsg = `🔔 Payment Reminder
+
+Discount period is over.
+Amount to pay: ₹${discountedAmount}.
+Please arrange full payment before 30th.
+
+Shree Om Jari Ind. Pvt. Ltd.`;
+      }
+    }
+    // 🔴 OVERDUE (AFTER 30)
+    else if (today > dueDate) {
+      discountedAmount = c.paymentAmount;
+      subject = "Outstanding Payment – Overdue";
+      message = `Dear Sir/Madam,
+
+We hope you are doing well.
+
+This is a gentle reminder regarding the outstanding
+balance on your account with Shree Om Jari Ind. Pvt. Ltd.,
+which has been pending beyond the due date.
+
+Amount due: ₹${discountedAmount}.
+
+Please arrange payment at the earliest to avoid
+service interruption as per company policy.
+
+Warm regards,
+Shree Om Jari Ind. Pvt. Ltd.`;
+
+      whatsappMsg = `⚠️ Payment Overdue
+
+Dear Sir/Madam,
+Your payment is overdue.
+Amount due: ₹${discountedAmount}.
+Please arrange immediate payment.
+
+Shree Om Jari Ind. Pvt. Ltd.`;
     }
 
     // 📧 EMAIL
     if (c.email && subject) {
-      await transporter.sendMail({ to: c.email, subject, text: message });
+      await transporter.sendMail({ to: c.email, subject, text: message, from: process.env.EMAIL_USER });
     }
 
     // 📱 WHATSAPP
@@ -137,10 +198,47 @@ Payment overdue 90+ days`;
       await sendAdminWhatsApp(c.phone, whatsappMsg);
     }
 
-    // 📝 UPDATE LAST SENT TIME
+    // 📝 UPDATE LAST SENT TIME & discount info
     c.lastReminderSent = new Date();
+    c.discountGiven = discountedAmount !== c.paymentAmount ? discountedAmount : 0;
     await c.save();
+
+    // Admin report info
+    adminReport.push({
+      name: c.name,
+      phone: c.phone,
+      paymentAmount: c.paymentAmount,
+      discountApplied: c.discountGiven,
+      dueDate: dueDate.toDateString()
+    });
   }
 
   console.log("✅ Reminder process completed");
+  console.table(adminReport);
+
+  let settings = await AdminSettings.findOne();
+  if (!settings) settings = await AdminSettings.create({});
+
+  const canSendAdminReport =
+    !settings.lastReportSent ||
+    new Date() - settings.lastReportSent >= 2 * 24 * 60 * 60 * 1000;
+
+  if (adminReport.length > 0 && canSendAdminReport) {
+
+    const reportMessage = adminReport.map(r =>
+      `Name: ${r.name}, Phone: ${r.phone}, Amount: ₹${r.paymentAmount}, Discount Applied: ₹${r.discountApplied}, Due Date: ${r.dueDate}`
+    ).join("\n");
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: process.env.ADMIN_EMAIL,
+      subject: `Payment Reminder Report – ${today.toDateString()}`,
+      text: reportMessage
+    });
+
+    settings.lastReportSent = new Date();
+    await settings.save();
+
+    console.log("📩 Admin report email sent");
+  }
 });
