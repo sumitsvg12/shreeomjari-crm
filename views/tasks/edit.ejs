@@ -1,5 +1,11 @@
 <% /* views/customers/edit.ejs */ %>
-<%- include("../layout.ejs", { title: "Meeting" }) %>
+<%- include("../layout", {
+  title: "Edit Task | Shree Om Jari CRM",
+  metaDescription: "Create a new CRM user in Shree Om Jari CRM admin panel.",
+  canonical: "https://shree-om-jari-crm.onrender.com/tasks/edit",
+  robots: "noindex, nofollow"
+}) %>
+
 <h1 class="page-title">Edit Task</h1>
 
 <form action="/tasks/edit/<%= task._id %>" method="POST" class="form">

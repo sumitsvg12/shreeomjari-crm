@@ -1,16 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title><%= title %></title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= title || "Shree Om Jari CRM" %></title>
+
+    <meta name="description"
+          content="<%= metaDescription || 'Shree Om Jari CRM dashboard for managing customers, services and users.' %>">
+
+    <meta name="robots" content="<%= robots || 'noindex, nofollow' %>">
+    <meta http-equiv="X-Robots-Tag" content="noindex, nofollow">
+
+    <link rel="canonical"
+          href="<%= canonical || ('https://shree-om-jari-crm.onrender.com' + (req.originalUrl || '/')) %>">
+
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+
     <%- include("header") %>
 
     <div class="container">
         <%- include("content") %>
     </div>
 
-   
 </body>
 </html>

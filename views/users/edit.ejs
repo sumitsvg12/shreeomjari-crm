@@ -1,15 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-
-    <%- include("../layout.ejs", { title: "Meeting" }) %>
-    <h2>Edit User Access</h2>
+<%- include("../layout", {
+    title: "Edit User | Shree Om Jari CRM",
+    metaDescription: "Create a new CRM user in Shree Om Jari CRM admin panel.",
+    canonical: "https://shree-om-jari-crm.onrender.com/users/edit",
+    robots: "noindex, nofollow"
+}) %>
+    <h1>Edit User Access</h1>
 
     <form action="/users/edit/<%= user._id %>" method="POST">
     

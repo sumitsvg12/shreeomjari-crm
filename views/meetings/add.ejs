@@ -1,6 +1,11 @@
-<%- include("../layout.ejs", { title: "Meeting" }) %>
+<%- include("../layout", {
+    title: "Add Meeting | Shree Om Jari CRM",
+    metaDescription: "Create a new CRM user in Shree Om Jari CRM admin panel.",
+    canonical: "https://shree-om-jari-crm.onrender.com/meetings/add",
+    robots: "noindex, nofollow"
+  }) %>
 
-<h2><%= meeting ? "Edit Meeting" : "Add Meeting" %></h2>
+<h1><%= meeting ? "Edit Meeting" : "Add Meeting" %></h1>
 <a href="/meetings/calendar">Show Meetings</a>
 
 <form action="<%= meeting ? '/meetings/edit/' + meeting._id : '/meetings/add' %>" method="POST" class="form">

@@ -1,11 +1,16 @@
 <% /* views/customers/list.ejs */ %>
+<%- include("../layout", {
+  title: "Show Task | Shree Om Jari CRM",
+  metaDescription: "Create a new CRM user in Shree Om Jari CRM admin panel.",
+  canonical: "https://shree-om-jari-crm.onrender.com/tasks/list",
+  robots: "noindex, nofollow"
+}) %>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css"
 type="text/css">
 <link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.bootstrap5.css" type="text/css">
 <link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.dataTables.css">
 
-<%- include("../layout.ejs", { title: "Tasks" }) %>
 
 
 <p><a href="/tasks/add" class="btn">+ Add Tasks</a></p>

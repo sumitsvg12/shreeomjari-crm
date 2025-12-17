@@ -1,56 +1,50 @@
 <header class="top-header">
-    <h2>CRM Dashboard</h2>
+    <h2 class="dashboard-title">CRM Dashboard</h2>
 
     <% if (user) { %>
         <nav class="sidebar">
+            <ul>
 
-            <!-- Dashboard -->
-            <% if (user.role === 'admin' || user.access?.dashboard) { %>
-                <a href="/">Dashboard</a>
-            <% } %>
+                <% if (user.role === 'admin' || user.access?.dashboard) { %>
+                    <li><a href="/" rel="nofollow">Dashboard</a></li>
+                <% } %>
 
-            <!-- Customers -->
-            <% if (user.role === 'admin' || user.access?.customers) { %>
-                <a href="/customers">Customers</a>
-            <% } %>
+                <% if (user.role === 'admin' || user.access?.customers) { %>
+                    <li><a href="/customers" rel="nofollow">Customers</a></li>
+                <% } %>
 
-            <!-- Tasks -->
-            <% if (user.role === 'admin' || user.access?.tasks) { %>
-                <a href="/tasks">Tasks</a>
-            <% } %>
+                <% if (user.role === 'admin' || user.access?.tasks) { %>
+                    <li><a href="/tasks" rel="nofollow">Tasks</a></li>
+                <% } %>
 
-            <!-- Follow Ups -->
-            <% if (user.role === 'admin' || user.access?.followups) { %>
-                <a href="/followups">Follow Ups</a>
-            <% } %>
+                <% if (user.role === 'admin' || user.access?.followups) { %>
+                    <li><a href="/followups" rel="nofollow">Follow Ups</a></li>
+                <% } %>
 
-            <!-- Meetings -->
-            <% if (user.role === 'admin' || user.access?.meetings) { %>
-                <a href="/meetings">Meetings</a>
-            <% } %>
+                <% if (user.role === 'admin' || user.access?.meetings) { %>
+                    <li><a href="/meetings" rel="nofollow">Meetings</a></li>
+                <% } %>
 
-            <!-- Location -->
-            <% if (user.role === 'admin' || user.access?.location) { %>
-                <a href="/location/add">Upload Location</a>
-            <% } %>
+                <% if (user.role === 'admin' || user.access?.location) { %>
+                    <li><a href="/location/add" rel="nofollow">Upload Location</a></li>
+                <% } %>
 
-            <!-- Users (ADMIN ONLY) -->
-            <% if (user.role === 'admin') { %>
-                <a href="/users">Users</a>
-            <% } %>
+                <% if (user.role === 'admin') { %>
+                    <li><a href="/users" rel="nofollow">Users</a></li>
+                <% } %>
 
+            </ul>
         </nav>
     <% } %>
 
-    <!-- RIGHT AUTH -->
     <div class="auth-links">
         <% if (user) { %>
             <span class="welcome">
                 Hi, <%= user.name %> (<%= user.role %>)
             </span>
-            <a href="/auth/logout" class="logout">Logout</a>
+            <a href="/auth/logout" class="logout" rel="nofollow">Logout</a>
         <% } else { %>
-            <a href="/auth/login" class="login">Login</a>
+            <a href="/auth/login" class="login" rel="nofollow">Login</a>
         <% } %>
     </div>
 </header>
