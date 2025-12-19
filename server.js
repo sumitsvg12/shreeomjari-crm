@@ -14,9 +14,10 @@ dotenv.config();
 
 const app = express();
 app.use(cors({
-  origin: "https://shree-om-jari-crm.onrender.com",
+  origin: true,   // allow same-origin + browser
   credentials: true
 }));
+
 
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
@@ -77,16 +78,19 @@ app.use("/auth", require("./routes/crm/authRoutes"));
 app.use("/users", require("./routes/crm/userRoutes"));
 
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected ✅"))
-  .catch((err) => console.log("DB Error ❌", err));
+const PORT = process.env.PORT || 3000;
 
-  
-const port=8000;
-app.listen(port,(err)=>{
-  if(err){
-      console.log("Error in running the server",err);
-      return false;
-  }
-  console.log("Server is running on port:",port);
-});
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB Connected ✅");
+
+    app.listen(PORT, () => {
+      console.log("Server running on port:", PORT);
+    });
+
+  })
+  .catch((err) => {
+    console.error("MongoDB connection failed ❌", err);
+  });
+
