@@ -14,9 +14,10 @@ dotenv.config();
 
 const app = express();
 app.use(cors({
-  origin: "https://shree-om-jari-crm.onrender.com",
+  origin: true,   // allow same-origin + browser
   credentials: true
 }));
+
 
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
