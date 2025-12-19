@@ -7,8 +7,8 @@ const nodemailer = require("nodemailer");
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const path = require("path");
-require("./cron/paymentReminder");
-require("./cron/taskReminder");
+// require("./cron/paymentReminder");
+// require("./cron/taskReminder");
 
 dotenv.config();
 
