@@ -82,7 +82,12 @@ mongoose.connect(process.env.MONGO_URI)
   .catch((err) => console.log("DB Error ❌", err));
 
   
-const port=8000;
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("Server running on port:", PORT);
+});
+
 app.listen(port,(err)=>{
   if(err){
       console.log("Error in running the server",err);
