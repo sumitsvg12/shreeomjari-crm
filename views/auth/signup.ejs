@@ -1,21 +1,36 @@
-<%- include("../layout", {
-    title: "signup| Shree Om Jari CRM",
-    metaDescription: "CRM dashboard to manage customers, payments, tasks, meetings and follow-ups at Shree Om Jari.",
-    canonical: "https://shree-om-jari-crm.onrender.com/auth/signup",
-    robots: "noindex, nofollow"
-  }) %>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>signup| Shree Om Jari CRM</title>
+  <meta name="description"
+    content="CRM dashboard to manage customers, payments, tasks, meetings and follow-ups at Shree Om Jari.">
+  <link rel="canonical" href="https://shree-om-jari-crm.onrender.com/auth/signup" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/css/style.css">
+
+</head>
+
+<body>
+
   <h1>signup</h1>
-<form action="/auth/signup" method="POST">
+  <form action="/auth/signup" method="POST">
     <label for="Name">Name</label>
     <input name="name" placeholder="Name" required>
     <label for="Email">Email</label>
     <input name="email" placeholder="Email" required>
     <label for="Password">Password</label>
     <input name="password" type="password" placeholder="Password" required>
-    <select name="role"><option value="user">User</option><option value="admin">Admin</option></select>
-    
+    <select name="role">
+      <option value="user">User</option>
+      <option value="admin">Admin</option>
+    </select>
+
     <button>Sign up</button>
     <a href="/auth/login">login</a>
   </form>
 </body>
+
 </html>

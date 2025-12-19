@@ -90,8 +90,10 @@ async function sendResetEmail(toEmail, resetURL) {
   const message = {
     from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: toEmail,
-    subject: "Password reset",
-    html: `<p>You requested a password reset. Click link to reset:</p><p><a href="${resetURL}">${resetURL}</a></p>`
+    subject: "Password Reset - Shree Om Jari",
+    html: `<p>Hello,</p>
+           <p>Click <a href="${resetURL}">here</a> to reset your password.</p>
+           <p>This link will expire in 1 hour.</p>`
   };
 // console.log("Sending email to:", message);
   await transporter.sendMail(message);
@@ -105,7 +107,10 @@ exports.forgotPassword = async (req, res) => {
     const resetToken = user.createPasswordResetToken();
     await user.save({ validateBeforeSave: false });
 
-    const resetURL = `${req.protocol}://${req.get("host")}/auth/reset/${resetToken}`;
+
+   // Use x-forwarded-proto for live server (https)
+    const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+    const resetURL = `${protocol}://${req.get("host")}/auth/reset/${resetToken}`;
     try {
       await sendResetEmail(user.email, resetURL);
       res.status(200).send("Token sent to email");

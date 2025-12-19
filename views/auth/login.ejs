@@ -1,21 +1,35 @@
-<%- include("../layout", {
-    title: "Login page | Shree Om Jari CRM",
-    metaDescription: "CRM dashboard to manage customers, payments, tasks, meetings and follow-ups at Shree Om Jari.",
-    canonical: "https://shree-om-jari-crm.onrender.com/auth/login",
-    robots: "noindex, nofollow"
-  }) %>
-  <h1>Login page</h1>
-    <form action="/auth/login" method="POST">
-        <label for="Email">Email</label>
-        <input name="email" placeholder="Email" required>  
-        <br/>
-        <label for="Password">Password</label>
-        <input name="password" type="password" placeholder="Password" required>
-        <button>Login</button>
-        <a href="/auth/forgot">Forgot password?</a>
-        <a href="/auth/signup">signup</a>
-      </form>
-    
-      
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login page | Shree Om Jari CRM</title>
+  <meta name="description"
+    content="CRM dashboard to manage customers, payments, tasks, meetings and follow-ups at Shree Om Jari.">
+  <link rel="canonical" href="https://shree-om-jari-crm.onrender.com/auth/login" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
 </body>
+
+</html>
+<h1>Login page</h1>
+<form action="/auth/login" method="POST">
+  <label for="Email">Email</label>
+  <input name="email" placeholder="Email" required>
+  <br />
+  <label for="Password">Password</label>
+  <input name="password" type="password" placeholder="Password" required>
+  <button>Login</button>
+  <a href="/auth/forgot">Forgot password?</a>
+  <a href="/auth/signup">signup</a>
+</form>
+
+
+</body>
+
 </html>
